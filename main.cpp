@@ -3,60 +3,98 @@
 #include <string>
 #include <vector>
 #include <algorithm>
+#include <cctype>
+#include <sstream>
 using namespace std;
 
-// ---------- BOOK LINKED LIST ----------
+// ---------- LINKED LIST ----------
 struct Book {
     int id, year;
     string title, author, category;
     Book* next;
 };
 
-// ---------- CATEGORY BST ----------
-struct Node {
-    string category;
-    vector<Book*> books;
-    Node *left, *right;
+// ---------- HELPER FUNCTIONS ----------
+string trim(const string& s) {
+    size_t a = s.find_first_not_of(" \t\r\n");
+    return a == string::npos ? "" :
+        s.substr(a, s.find_last_not_of(" \t\r\n") - a + 1);
+}
 
-    Node(string c) : category(c), left(nullptr), right(nullptr) {}
+string keyOf(const string& s) {
+    string key = trim(s);
+    transform(key.begin(), key.end(), key.begin(),
+        [](unsigned char c) { return static_cast<char>(tolower(c)); });
+    return key;
+}
+
+bool readInt(const string& prompt, int& value) {
+    string line;
+    while (cout << prompt && getline(cin, line)) {
+        stringstream ss(trim(line));
+        char extra;
+        if (ss >> value && !(ss >> extra)) return true;
+        cout << "Invalid input! Enter a valid integer.\n";
+    }
+    return false;
+}
+
+bool readText(const string& prompt, string& value) {
+    while (cout << prompt && getline(cin, value)) {
+        value = trim(value);
+        if (!value.empty()) return true;
+        cout << "Input cannot be empty!\n";
+    }
+    return false;
+}
+
+void displayBook(const Book* b) {
+    cout << "\n---------------------------\n"
+         << "ID       : " << b->id << '\n'
+         << "Title    : " << b->title << '\n'
+         << "Author   : " << b->author << '\n'
+         << "Category : " << b->category << '\n'
+         << "Year     : " << b->year << '\n'
+         << "---------------------------\n";
+}
+
+// ---------- BINARY SEARCH TREE ----------
+struct CategoryNode {
+    string key, name;
+    vector<Book*> books;
+    CategoryNode *left = nullptr, *right = nullptr;
+
+    CategoryNode(const string& s) : key(keyOf(s)), name(s) {}
 };
 
 Book* head = nullptr;
-Node* root = nullptr;
+CategoryNode* root = nullptr;
 vector<Book*> idIndex, titleIndex;
 
-// ---------- BST INSERTION ----------
-Node* insert(Node* r, string c) {
-    if (!r) return new Node(c);
+// Find category or insert it if missing
+CategoryNode* getCategory(CategoryNode*& node, const string& name) {
+    if (!node) return node = new CategoryNode(name);
 
-    if (c < r->category)
-        r->left = insert(r->left, c);
-    else if (c > r->category)
-        r->right = insert(r->right, c);
+    string key = keyOf(name);
 
-    return r;
+    if (key < node->key) return getCategory(node->left, name);
+    if (key > node->key) return getCategory(node->right, name);
+
+    return node;
 }
 
-// ---------- BST SEARCH ----------
-Node* findCategory(Node* r, string c) {
-    while (r) {
-        if (c == r->category) return r;
-        r = (c < r->category) ? r->left : r->right;
-    }
-    return nullptr;
-}
+// Search for an existing category
+CategoryNode* findCategory(CategoryNode* node, const string& name) {
+    string key = keyOf(name);
 
-// ---------- DISPLAY BOOK ----------
-void display(Book* b) {
-    cout << "\nID: " << b->id
-         << "\nTitle: " << b->title
-         << "\nAuthor: " << b->author
-         << "\nCategory: " << b->category
-         << "\nYear: " << b->year << "\n";
+    while (node && node->key != key)
+        node = key < node->key ? node->left : node->right;
+
+    return node;
 }
 
 // ---------- SORTING ----------
-void sortBooks() {
+void rebuildIndexes() {
     idIndex.clear();
     titleIndex.clear();
 
@@ -66,48 +104,66 @@ void sortBooks() {
     }
 
     sort(idIndex.begin(), idIndex.end(),
-         [](Book* a, Book* b) { return a->id < b->id; });
+        [](Book* a, Book* b) { return a->id < b->id; });
 
     sort(titleIndex.begin(), titleIndex.end(),
-         [](Book* a, Book* b) {
-             return a->title < b->title;
-         });
+        [](Book* a, Book* b) {
+            string x = keyOf(a->title), y = keyOf(b->title);
+            return x == y ? a->id < b->id : x < y;
+        });
 }
 
 // ---------- BINARY SEARCH BY ID ----------
-Book* searchID(int id) {
-    int low = 0, high = (int)idIndex.size() - 1;
+Book* binarySearchById(int id) {
+    int low = 0, high = static_cast<int>(idIndex.size()) - 1;
 
     while (low <= high) {
         int mid = low + (high - low) / 2;
 
-        if (idIndex[mid]->id == id)
-            return idIndex[mid];
-
-        if (idIndex[mid]->id < id)
-            low = mid + 1;
-        else
-            high = mid - 1;
+        if (idIndex[mid]->id == id) return idIndex[mid];
+        if (idIndex[mid]->id < id) low = mid + 1;
+        else high = mid - 1;
     }
+
     return nullptr;
 }
 
 // ---------- BINARY SEARCH BY TITLE ----------
-Book* searchTitle(string title) {
-    int low = 0, high = (int)titleIndex.size() - 1;
+int binarySearchByTitle(const string& title) {
+    string key = keyOf(title);
+    int low = 0, high = static_cast<int>(titleIndex.size());
 
-    while (low <= high) {
+    // Find the first matching title
+    while (low < high) {
         int mid = low + (high - low) / 2;
 
-        if (titleIndex[mid]->title == title)
-            return titleIndex[mid];
-
-        if (titleIndex[mid]->title < title)
+        if (keyOf(titleIndex[mid]->title) < key)
             low = mid + 1;
         else
-            high = mid - 1;
+            high = mid;
     }
-    return nullptr;
+
+    return low < static_cast<int>(titleIndex.size()) &&
+           keyOf(titleIndex[low]->title) == key ? low : -1;
+}
+
+void searchByTitle(const string& title) {
+    string key = keyOf(title);
+    int first = binarySearchByTitle(key), count = 0;
+
+    if (first == -1) {
+        cout << "\nBook not found!\n";
+        return;
+    }
+
+    // Display every book with the same title
+    for (int i = first; i < static_cast<int>(titleIndex.size()) &&
+         keyOf(titleIndex[i]->title) == key; ++i) {
+        displayBook(titleIndex[i]);
+        ++count;
+    }
+
+    cout << "\nMatching books: " << count << '\n';
 }
 
 // ---------- ADD BOOK ----------
@@ -115,99 +171,107 @@ void addBook() {
     int id, year;
     string title, author, category;
 
-    cout << "Enter ID: ";
-    cin >> id;
+    while (true) {
+        if (!readInt("Enter Book ID: ", id)) return;
 
-    if (id <= 0 || searchID(id)) {
-        cout << "Invalid or duplicate ID!\n";
-        return;
+        if (id <= 0)
+            cout << "ID must be positive!\n";
+        else if (binarySearchById(id))
+            cout << "Duplicate ID! This ID already exists.\n";
+        else
+            break;
     }
 
-    cin.ignore();
-    cout << "Enter title: ";
-    getline(cin, title);
-
-    cout << "Enter author: ";
-    getline(cin, author);
-
-    cout << "Enter category: ";
-    getline(cin, category);
-
-    cout << "Enter year: ";
-    cin >> year;
-
-    if (title.empty() || author.empty() || category.empty()) {
-        cout << "Fields cannot be empty!\n";
+    if (!readText("Enter Title: ", title) ||
+        !readText("Enter Author: ", author) ||
+        !readText("Enter Category: ", category))
         return;
+
+    while (true) {
+        if (!readInt("Enter Publication Year: ", year)) return;
+        if (year > 0) break;
+        cout << "Year must be positive!\n";
     }
 
+    // Create and insert book into linked list
     Book* b = new Book{id, year, title, author, category, head};
     head = b;
 
-    root = insert(root, category);
-    Node* c = findCategory(root, category);
-    c->books.push_back(b);
+    // Add book pointer to its BST category
+    getCategory(root, category)->books.push_back(b);
 
-    sortBooks();
-    cout << "Book added successfully!\n";
+    rebuildIndexes();
+    cout << "\nBook added successfully!\n";
 }
 
 // ---------- DISPLAY ALL BOOKS ----------
-void displayAll() {
-    for (Book* b : titleIndex)
-        display(b);
+void displayAllBooks() {
+    if (titleIndex.empty()) {
+        cout << "\nNo books available!\n";
+        return;
+    }
+
+    cout << "\n===== ALL BOOKS (SORTED BY TITLE) =====\n";
+    for (Book* b : titleIndex) displayBook(b);
+
+    cout << "\nTotal books: " << titleIndex.size() << '\n';
 }
 
 // ---------- SEARCH BOOK ----------
 void searchBook() {
     int choice;
-    cout << "1. Search by ID\n2. Search by title\n";
-    cin >> choice;
 
-    Book* result = nullptr;
+    cout << "\n===== SEARCH BOOK =====\n"
+         << "1. Search by ID\n"
+         << "2. Search by Title\n";
+
+    if (!readInt("Enter choice: ", choice)) return;
 
     if (choice == 1) {
         int id;
-        cout << "Enter ID: ";
-        cin >> id;
-        result = searchID(id);
+        if (!readInt("Enter Book ID: ", id)) return;
+
+        Book* b = binarySearchById(id);
+        if (b) displayBook(b);
+        else cout << "\nBook not found!\n";
     }
     else if (choice == 2) {
         string title;
-        cin.ignore();
-        cout << "Enter title: ";
-        getline(cin, title);
-        result = searchTitle(title);
+        if (readText("Enter Book Title: ", title))
+            searchByTitle(title);
     }
-
-    if (result) display(result);
-    else cout << "Book not found!\n";
+    else {
+        cout << "\nInvalid search choice!\n";
+    }
 }
 
-// ---------- CATEGORY RECOMMENDATION ----------
-void recommend() {
+// ---------- RECOMMEND BY CATEGORY ----------
+void recommendByCategory() {
     string category;
-    cin.ignore();
-    cout << "Enter category: ";
-    getline(cin, category);
+    if (!readText("Enter Category: ", category)) return;
 
-    Node* c = findCategory(root, category);
+    CategoryNode* node = findCategory(root, category);
 
-    if (!c || c->books.empty()) {
-        cout << "No books found!\n";
+    if (!node) {
+        cout << "\nCategory not found!\n";
         return;
     }
 
-    for (Book* b : c->books)
-        display(b);
+    cout << "\n===== BOOKS IN " << node->name << " =====\n";
+
+    for (Book* b : node->books)
+        displayBook(b);
+
+    cout << "\nTotal recommendations: " << node->books.size() << '\n';
 }
 
 // ---------- MEMORY CLEANUP ----------
-void freeTree(Node* r) {
-    if (!r) return;
-    freeTree(r->left);
-    freeTree(r->right);
-    delete r;
+void freeTree(CategoryNode* node) {
+    if (!node) return;
+
+    freeTree(node->left);
+    freeTree(node->right);
+    delete node;
 }
 
 void freeBooks() {
@@ -222,30 +286,37 @@ void freeBooks() {
 int main() {
     int choice;
 
-    do {
-        cout << "\n===== BOOK RECOMMENDATION SYSTEM =====\n";
-        cout << "1. Add Book\n";
-        cout << "2. Display Books (Sorted)\n";
-        cout << "3. Search Book\n";
-        cout << "4. Recommend by Category\n";
-        cout << "5. Exit\n";
-        cout << "Enter choice: ";
-        cin >> choice;
+    cout << "====================================\n"
+         << "   BOOK RECOMMENDATION SYSTEM\n"
+         << "====================================\n";
+
+    while (true) {
+        cout << "\n========== MAIN MENU ==========\n"
+             << "1. Add Book\n"
+             << "2. Display All Books\n"
+             << "3. Search Book\n"
+             << "4. Recommend by Category\n"
+             << "5. Exit\n";
+
+        if (!readInt("Enter your choice: ", choice) || choice == 5)
+            break;
 
         switch (choice) {
             case 1: addBook(); break;
-            case 2: displayAll(); break;
+            case 2: displayAllBooks(); break;
             case 3: searchBook(); break;
-            case 4: recommend(); break;
-            case 5: cout << "Goodbye!\n"; break;
-            default: cout << "Invalid choice!\n";
+            case 4: recommendByCategory(); break;
+            default: cout << "\nInvalid menu choice!\n";
         }
-    } while (choice != 5);
+    }
+
+    cout << "\nExiting program...\n";
 
     idIndex.clear();
     titleIndex.clear();
     freeTree(root);
     freeBooks();
 
+    cout << "Memory released successfully.\n";
     return 0;
 }
