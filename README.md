@@ -1,56 +1,32 @@
-# 📚 Book Recommendation & Search System
+# Book Recommendation and Search System
 
-A **console-based Book Recommendation and Search System** developed in C++ using fundamental Data Structures and Algorithms (DSA).
+## 1. Project Overview
 
-The project demonstrates how multiple data structures can work together to store, organize, search, and recommend books efficiently.
+The **Book Recommendation and Search System** is a menu-driven C++ application that allows users to add, display, search, and find books by category.
 
-## 📌 Project Overview
+The project demonstrates four important Data Structures and Algorithms (DSA) concepts:
 
-The Book Recommendation & Search System allows users to maintain a collection of books and perform various operations, including adding new books, displaying all available books, searching by book ID or title, and recommending books based on their categories.
+- **Linked List** – Stores book records.
+- **Binary Search Tree (BST)** – Organizes books by category.
+- **Binary Search** – Searches books using their ID or title.
+- **Sorting** – Sorts books by ID and title.
 
-The project combines three important DSA concepts:
+## 2. Features
 
-- **Singly Linked List:** Stores book records dynamically.
-- **Binary Search Tree (BST):** Organizes books according to their categories.
-- **Binary Search:** Enables efficient searching using sorted indexes.
+1. Add new books with ID, title, author, category, and publication year.
+2. Display all books in sorted order by title.
+3. Search for books using their ID or title.
+4. Recommend books based on category.
+5. Prevent duplicate book IDs.
+6. Manage dynamically allocated memory.
 
-Instead of maintaining multiple copies of book records, the system uses pointers to connect different data structures to the same book objects.
+## 3. Data Structures and Algorithms Used
 
-## ✨ Features
+### A. Linked List
 
-1. **Add a Book**
-   - Add a new book with its ID, title, author, category, and publication year.
-   - Ensures book IDs are positive and unique.
-   - Prevents empty titles, author names, and categories.
-
-2. **Display All Books**
-   - Displays all stored books.
-   - Automatically sorts books alphabetically by title.
-
-3. **Search Books**
-   - Search using a unique book ID.
-   - Search using an exact book title.
-   - Uses Binary Search for efficient retrieval.
-   - Supports case-insensitive title searching.
-
-4. **Category-Based Recommendations**
-   - Organizes categories using a Binary Search Tree.
-   - Retrieves all books belonging to a selected category.
-   - Supports case-insensitive category searching.
-
-5. **Memory Management**
-   - Uses dynamic memory allocation.
-   - Releases allocated memory when the program exits.
-   - Prevents unnecessary duplication of book records.
-
-## 🧠 Data Structures Used
-
-### 1. Singly Linked List
-
-The linked list acts as the primary storage structure for all book records.
+A singly linked list stores all book records.
 
 Each node contains:
-
 - Book ID
 - Book title
 - Author name
@@ -58,205 +34,137 @@ Each node contains:
 - Publication year
 - Pointer to the next book
 
-New books are inserted at the beginning of the linked list.
+### B. Binary Search Tree (BST)
 
-**Purpose:** Dynamic storage and traversal of book records.
+A BST organizes books according to their categories.
 
-### 2. Binary Search Tree (BST)
+- Each node represents a category.
+- Each category node stores pointers to its books.
+- Left child contains alphabetically smaller categories.
+- Right child contains alphabetically greater categories.
 
-A separate BST maintains the different book categories.
+### C. Binary Search
 
-Each category node contains:
+Binary search is used to find books efficiently.
 
-- Category name
-- Vector of pointers to books belonging to that category
-- Pointer to the left child
-- Pointer to the right child
+Two searching options are available:
+- Search by Book ID.
+- Search by Book Title.
 
-Categories are organized alphabetically:
+The search indexes are sorted before binary search is performed.
 
-- Smaller category names are inserted into the left subtree.
-- Larger category names are inserted into the right subtree.
-- Existing categories are reused instead of creating duplicates.
+### D. Sorting
 
-**Purpose:** Efficient category searching and organization.
+The program maintains two sorted indexes:
 
-### 3. Binary Search
+- **ID Index:** Books sorted by their IDs.
+- **Title Index:** Books sorted alphabetically by title.
 
-Two sorted vectors are maintained for searching:
+These indexes make searching and displaying books easier.
 
-| Index | Sorting criteria |
-|---|---|
-| `idIndex` | Book ID (ascending) |
-| `titleIndex` | Book title (alphabetical) |
+## 4. Technologies Used
 
-Both vectors contain pointers to existing Book objects rather than duplicate records.
+- Programming Language: C++
+- Compiler: GCC (g++)
+- Standard: C++11
+- IDE: Geany / Visual Studio Code / Any C++ IDE
 
-**Purpose:** Efficient book searching and alphabetical display.
-
-## ⚙️ How the System Works
-
-The system follows this general execution flow:
-
-1. The program starts and displays the main menu.
-2. The user selects an operation.
-3. If a book is added:
-   - The program validates the book ID.
-   - A new Book object is dynamically allocated.
-   - The book is inserted into the linked list.
-   - Its category is inserted or located in the BST.
-   - Its pointer is added to the category's book vector.
-   - Both binary search indexes are rebuilt and sorted.
-4. If the user searches for a book, the appropriate sorted index is searched using Binary Search.
-5. If the user requests recommendations, the BST is searched for the specified category.
-6. The program continues until the user selects Exit.
-7. Dynamically allocated memory is released before termination.
-
-## 🛠️ Technologies Used
-
-- **Programming Language:** C++
-- **Standard:** C++11 or later
-- **Compiler:** GCC (g++)
-- **Development Environment:** Linux / Windows / macOS
-
-### C++ Standard Libraries
+## 5. Header Files
 
 | Header | Purpose |
 |---|---|
 | `<iostream>` | Input and output |
 | `<string>` | String handling |
-| `<vector>` | Dynamic arrays |
-| `<algorithm>` | Sorting and transformations |
-| `<cctype>` | Character conversion |
-| `<limits>` | Input buffer management |
+| `<vector>` | Dynamic arrays for indexes and category books |
+| `<algorithm>` | Sorting using `sort()` |
 
-## 🚀 Installation and Execution
+## 6. How to Compile and Run
 
-### Step 1: Clone the repository
+### Linux
 
-```bash
-git clone <repository-url>
-```
-
-### Step 2: Navigate to the project directory
-
-```bash
-cd Book-Recommendation-System
-```
-
-### Step 3: Compile the program
+Compile the program:
 
 ```bash
 g++ -std=c++11 -Wall -Wextra main.cpp -o book_system
 ```
 
-### Step 4: Run the program
-
-On Linux:
+Run the program:
 
 ```bash
 ./book_system
 ```
 
-On Windows:
+### Windows
+
+Compile using a C++ compiler such as MinGW:
+
+```bash
+g++ -std=c++11 main.cpp -o book_system.exe
+```
+
+Run:
 
 ```bash
 book_system.exe
 ```
 
-## 📋 Main Menu
+## 7. Main Menu
 
-The program provides the following menu:
+The application provides the following options:
 
 ```text
-=============================================
-       BOOK RECOMMENDATION & SEARCH SYSTEM
-=============================================
+========== BOOK RECOMMENDATION SYSTEM ==========
 
---------------- MAIN MENU ----------------
-1. Add a book
-2. Display all books (sorted by title)
-3. Search a book (Binary Search)
-4. Recommend books by category (BST)
+1. Add Book
+2. Display All Books
+3. Search Book
+4. Recommend by Category
 5. Exit
-------------------------------------------
 
 Enter your choice:
 ```
 
-## 📊 Time Complexity Analysis
+## 8. Time Complexity
 
-Let `n` represent the total number of books and `h` represent the height of the category BST.
+| Operation | Average / Typical Complexity |
+|---|---:|
+| Insert into Linked List | O(1) |
+| Search Category in BST | O(log n) for a balanced tree |
+| Search Book by ID | O(log n) |
+| Search Book by Title | O(log n) |
+| Sort Book Indexes | O(n log n) |
+| Display All Books | O(n) |
 
-| Operation | Time Complexity |
-|---|---|
-| Insert book into linked list | O(1) |
-| Check duplicate book ID | O(n) |
-| Insert category into BST | O(h) |
-| Search category in BST | O(h) |
-| Add book to category vector | Amortized O(1) |
-| Rebuild and sort indexes | O(n log n) |
-| Search book by ID | O(log n) |
-| Search book by title | O(log n) normally |
-| Display all books | O(n) |
+**Note:** A normal BST is not self-balancing. Its worst-case search and insertion complexity can be O(n). Rebuilding and sorting the indexes after adding a book takes O(n log n).
 
-**Note:** The BST is not self-balancing. Its worst-case height can be O(n). Also, title searching may take additional time when multiple books have identical titles.
+## 9. Memory Management
 
-## 🔗 Memory Management
+The program uses dynamic memory allocation with `new` to create book and category nodes.
 
-The system uses dynamic memory allocation through the `new` operator.
+Memory is released using `delete` when the program exits.
 
-Each book is created dynamically and managed through the linked list.
+- The linked list owns the book records.
+- The BST and search indexes store pointers to existing book records.
+- The BST is deleted before the linked-list book records.
 
-The BST and search indexes store non-owning pointers to these book objects.
+## 10. Limitations
 
-Before the program terminates:
+- Book records are stored in memory only.
+- All records are lost when the program exits.
+- Searching is case-sensitive.
+- The BST is not self-balancing.
+- Only exact book-title searching is supported.
 
-1. The binary search index vectors are cleared.
-2. All BST nodes are deleted using postorder traversal.
-3. All linked-list book nodes are deleted.
-4. The root and head pointers are reset to `nullptr`.
+## 11. Future Improvements
 
-This ensures that dynamically allocated memory is properly released.
+- Add file handling to save books permanently.
+- Implement case-insensitive searching.
+- Add recommendations based on multiple criteria.
+- Use a self-balancing BST for better worst-case performance.
+- Add book deletion and updating features.
 
-## 🎯 Learning Objectives
+## 12. Conclusion
 
-This project demonstrates practical implementation and integration of:
+The Book Recommendation and Search System demonstrates how linked lists, binary search trees, searching, and sorting can work together in a practical C++ application.
 
-- Structures and pointers in C++.
-- Dynamic memory allocation using `new` and `delete`.
-- Singly Linked Lists.
-- Binary Search Trees.
-- Recursive insertion in BSTs.
-- Binary Search algorithms.
-- STL vectors and sorting.
-- Lambda expressions and custom comparators.
-- String manipulation and case-insensitive searching.
-- Time complexity analysis.
-- Memory management.
-
-## 🔮 Future Improvements
-
-Possible extensions include:
-
-- Search books by author.
-- Implement partial-title searching.
-- Add book deletion and updating functionality.
-- Introduce user ratings and personalized recommendations.
-- Add file handling to preserve book records between executions.
-- Implement a self-balancing BST such as AVL Tree.
-- Develop a graphical user interface.
-
-## 👨‍💻 Conclusion
-
-The Book Recommendation & Search System demonstrates how different data structures can be integrated into a single practical application.
-
-The linked list provides dynamic book storage, the Binary Search Tree organizes books by category, and Binary Search enables efficient book retrieval through sorted indexes.
-
-The project provides practical experience in C++ programming, data structure implementation, algorithm design, pointer management, and memory allocation.
-
----
-
-**Project:** Book Recommendation & Search System  
-**Language:** C++  
-**Domain:** Data Structures and Algorithms (DSA)
+It provides hands-on experience with pointers, dynamic memory allocation, tree traversal, sorting algorithms, and efficient searching.
